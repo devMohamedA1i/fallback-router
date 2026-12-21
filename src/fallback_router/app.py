@@ -167,7 +167,13 @@ def create_app(
         if not isinstance(model, str) or not model.strip():
             return _error(400, "field 'model' is required", code="missing_model")
 
-        request_id = request.headers.get("x-request-id") or uuid.uuid4().hex
+        raw_id = (
+            (request.headers.get("x-request-id") or "")
+            .replace("\r", "")
+            .replace("\n", "")
+            .strip()[:128]
+        )
+        request_id = raw_id or uuid.uuid4().hex
         response_headers = {"x-request-id": request_id}
 
         if payload.get("stream"):
